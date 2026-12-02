@@ -4,13 +4,101 @@ A reusable dataset of Benin's localities for developers and applications.
 
 ## Tables
 
-| Table           | Rows  | Description                              |
-| --------------- | ----- | ---------------------------------------- |
-| `countries`     | 250   | World countries (reference data)         |
-| `departements`  | 12    | Benin's departments                      |
-| `communes`      | 77    | Communes, each in a department           |
-| `arrondissements` | 551 | Arrondissements, each in a commune       |
-| `villages`      | 5417  | Villages, each in an arrondissement      |
+| Table             | Rows | Description                         |
+| ----------------- | ---- | ----------------------------------- |
+| `countries`       | 250  | World countries (reference data)    |
+| `departements`    | 12   | Benin's departments                 |
+| `communes`        | 77   | Communes, each in a department      |
+| `arrondissements` | 551  | Arrondissements, each in a commune  |
+| `villages`        | 5417 | Villages, each in an arrondissement |
+
+## JavaScript dataset
+
+The `javascript/` folder contains the same dataset as plain ES module JavaScript files:
+
+| File                             | Export        | Rows | Description                                                              |
+| -------------------------------- | ------------- | ---- | ------------------------------------------------------------------------ |
+| `javascript/benin-localities.js` | `departments` | 12   | Full hierarchy: departments → municipalities → districts → neighborhoods |
+| `javascript/countries.js`        | `countries`   | 197  | World countries with flag, language and timezone                         |
+
+Both files are self-contained data modules (no dependency, no build step): they can be copied into any project and imported directly.
+
+### Structure
+
+```js
+{
+  name: "MONO",          // department
+  country: "BJ",
+  municipalities: [      // communes
+    {
+      name: "ATHIÉMÉ",
+      districts: [       // arrondissements
+        {
+          name: "ADOHOUN",
+          neighborhoods: [ // villages
+            { name: "ANATOHOUE" },
+          ],
+        },
+      ],
+    },
+  ],
+}
+```
+
+> The JS keys (`municipalities`, `districts`, `neighborhoods`) map to the SQL tables `communes`, `arrondissements` and `villages`.
+
+### Usage in JavaScript
+
+```js
+import { departments } from "./javascript/benin-localities.js";
+import { countries } from "./javascript/countries.js";
+
+const mono = departments.find((d) => d.name === "MONO");
+const communes = mono.municipalities.map((m) => m.name);
+```
+
+### Usage in TypeScript
+
+The files are plain JavaScript, so they work in a TypeScript project as-is — enable `allowJs` in your `tsconfig.json`:
+
+```json
+{
+	"compilerOptions": {
+		"allowJs": true,
+		"module": "ESNext",
+		"moduleResolution": "bundler"
+	}
+}
+```
+
+Then import them like any module:
+
+```ts
+import { departments } from "./javascript/benin-localities.js";
+import { countries } from "./javascript/countries.js";
+
+// Optional: type the data yourself for autocompletion
+interface Village {
+	name: string;
+}
+interface District {
+	name: string;
+	neighborhoods: Village[];
+}
+interface Municipality {
+	name: string;
+	districts: District[];
+}
+interface Department {
+	name: string;
+	country: string;
+	municipalities: Municipality[];
+}
+
+const list: readonly Department[] = departments;
+```
+
+TypeScript will infer the shape of the data automatically; the interfaces above are only needed if you want named types in your own code.
 
 ## Database dialects
 
