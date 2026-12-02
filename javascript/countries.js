@@ -1,4 +1,4 @@
-const countries = [
+export const countries = [
 	// Africa
 	{
 		name: "Afrique du Sud",
